@@ -69,7 +69,7 @@ var IndexMapper = {
     var section = landingPage && landingPage.sections && landingPage.sections[0];
     if (!section || section.enabled !== true) return false;
 
-    return !this.isFromSameSite() && !this.isFromLinkedProperty(section);
+    return !this.isFromSameSite() && !this.isFromAdminPreview() && !this.isFromLinkedProperty(section);
   },
 
   getReferrerUrl: function() {
@@ -83,6 +83,13 @@ var IndexMapper = {
   isFromSameSite: function() {
     var ref = this.getReferrerUrl();
     return !!ref && ref.origin === window.location.origin;
+  },
+
+  // 어드민 미리보기 사이트(템플릿 미리보기)의 랜딩 카드를 눌러 온 경우.
+  // 미리보기에서도 카드는 실제 사이트 랜딩처럼 그 숙소 홈으로 가야 하므로 랜딩을 건너뛴다.
+  isFromAdminPreview: function() {
+    var ref = this.getReferrerUrl();
+    return !!ref && this.normalizeHost(ref.host) === 'sinbibook.github.io';
   },
 
   // 크로스 도메인 referrer 는 브라우저 기본 정책상 origin 만 오므로 호스트로만 비교한다 (www. 유무는 무시).
@@ -627,7 +634,7 @@ var IndexMapper = {
 //   (t-template-A index-mapper.js 의 earlyLandingGate 와 같은 동작)
 (function earlyLandingGate() {
   if (window.top !== window.self) return;
-  if (IndexMapper.isFromSameSite()) return;
+  if (IndexMapper.isFromSameSite() || IndexMapper.isFromAdminPreview()) return;
 
   var reveal = window.__tplReveal;
   var decided = false;

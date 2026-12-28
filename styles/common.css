@@ -385,6 +385,17 @@ body {
 .header .right > div a {
   color: #fff;
 }
+/* 헤더 알약 버튼(YBS · 예약 · 메뉴)은 글자 <a> 만 링크라 테두리 안 빈 곳을 누르면 안 열렸다.
+   <a> 의 ::after 를 알약 전체로 펴서 블록 어디를 눌러도 링크가 눌리게 한다 (2026-12-15).
+   「특가」 배지는 pointer-events:none 이라 가리지 않는다. */
+.header .right > div {
+  position: relative;
+}
+.header .right > div a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 .header .right > div::after {
   display: none;
 }
